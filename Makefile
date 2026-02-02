@@ -1,8 +1,15 @@
-.PHONY: build test format format-check lint sqlc migrate-up migrate-down migrate-create tools db-setup
+.PHONY: build build-prod dev test format format-check lint sqlc migrate-up migrate-down migrate-create tools db-setup
 
 # Build
 build:
 	go build -o bin/ai-backend .
+
+build-prod:
+	go build -ldflags="-s -w" -trimpath -o bin/ai-backend .
+
+# Development
+dev:
+	go run .
 
 # Test
 test:
