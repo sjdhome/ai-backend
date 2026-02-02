@@ -3,6 +3,7 @@ module github.com/sjdhome/ai-backend
 go 1.25.0
 
 require (
+	github.com/google/uuid v1.6.0 // indirect
 	github.com/labstack/echo/v4 v4.15.0 // indirect
 	github.com/labstack/gommon v0.4.2 // indirect
 	github.com/mattn/go-colorable v0.1.14 // indirect
