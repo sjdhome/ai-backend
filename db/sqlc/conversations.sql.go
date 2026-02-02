@@ -76,6 +76,47 @@ func (q *Queries) CreateConversation(ctx context.Context, arg CreateConversation
 	return i, err
 }
 
+const createConversationWithUser = `-- name: CreateConversationWithUser :one
+INSERT INTO conversations (id, title, model, metadata, created_at, updated_at, user_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+RETURNING id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id, user_id
+`
+
+type CreateConversationWithUserParams struct {
+	ID        uuid.UUID                  `json:"id"`
+	Title     string                     `json:"title"`
+	Model     string                     `json:"model"`
+	Metadata  model.ConversationMetadata `json:"metadata"`
+	CreatedAt pgtype.Timestamptz         `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz         `json:"updated_at"`
+	UserID    uuid.NullUUID              `json:"user_id"`
+}
+
+func (q *Queries) CreateConversationWithUser(ctx context.Context, arg CreateConversationWithUserParams) (Conversation, error) {
+	row := q.db.QueryRow(ctx, createConversationWithUser,
+		arg.ID,
+		arg.Title,
+		arg.Model,
+		arg.Metadata,
+		arg.CreatedAt,
+		arg.UpdatedAt,
+		arg.UserID,
+	)
+	var i Conversation
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Model,
+		&i.Metadata,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.ActiveLeafID,
+		&i.UserID,
+	)
+	return i, err
+}
+
 const getConversation = `-- name: GetConversation :one
 SELECT id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id, user_id FROM conversations
 WHERE id = $1 AND deleted_at IS NULL

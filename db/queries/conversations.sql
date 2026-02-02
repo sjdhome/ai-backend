@@ -3,6 +3,11 @@ INSERT INTO conversations (id, title, model, metadata, created_at, updated_at)
 VALUES ($1, $2, $3, $4, $5, $6)
 RETURNING *;
 
+-- name: CreateConversationWithUser :one
+INSERT INTO conversations (id, title, model, metadata, created_at, updated_at, user_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+RETURNING *;
+
 -- name: GetConversation :one
 SELECT * FROM conversations
 WHERE id = $1 AND deleted_at IS NULL;

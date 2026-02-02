@@ -11,6 +11,7 @@
 - Use `make test` to run all tests.
 - Focus on testing service/business logic, not HTTP handlers.
 - Use table-driven tests with `t.Run()` for multiple test cases.
+- **Do not write trivial tests** that only construct a struct and verify field values are equal. Such tests are useless since Go's struct assignment is guaranteed to work correctly.
 
 ## Documentation
 
@@ -25,3 +26,4 @@
 - Do not manually edit files in `db/sqlc/` directory.
 - Create new migration files instead of modifying existing ones.
 - See `docs/database.md` for detailed database development guide.
+- **All Conversation and Message UUIDs must use UUIDv7** (`uuid.Must(uuid.NewV7())`) for database storage efficiency.
