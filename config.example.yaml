@@ -1,0 +1,55 @@
+# AI Backend Configuration
+# Copy this file to config.yaml and modify as needed.
+# Environment variables take precedence over config file values.
+# Use prefix APP_ for environment variables (e.g., APP_SERVER_ADDRESS, APP_DATABASE_URL).
+
+server:
+  # Server listen address
+  address: ":8080"
+
+database:
+  # PostgreSQL connection URL (required)
+  # Can also be set via APP_DATABASE_URL environment variable
+  url: "postgres://user:password@localhost:5432/ai_backend?sslmode=disable"
+
+  # Connection pool settings
+  max_conns: 25
+  min_conns: 5
+  max_conn_lifetime: 1h
+  max_conn_idle_time: 30m
+
+auth:
+  # JWT signing secret (required, at least 32 characters)
+  # Can also be set via APP_AUTH_JWT_SECRET environment variable
+  jwt_secret: "your-secret-key-at-least-32-characters-long"
+
+  # Token expiration settings
+  access_token_expiry: 15m
+  refresh_token_expiry: 720h  # 30 days
+
+  # Argon2 password hashing parameters
+  argon2_memory: 65536      # 64 MB
+  argon2_iterations: 3
+  argon2_parallelism: 4
+  argon2_salt_length: 16
+  argon2_key_length: 32
+
+chat:
+  # Default AI model for new conversations
+  default_model: "gpt-4o"
+
+  # Message and title length limits
+  max_message_length: 100000
+  max_title_length: 200
+
+  # Pagination settings
+  default_page_size: 20
+  max_page_size: 100
+
+  # WebSocket settings
+  ws_ping_interval: 30s
+  ws_pong_timeout: 60s
+  ws_write_timeout: 10s
+  ws_max_message_size: 524288  # 512KB
+  ws_read_buffer_size: 1024
+  ws_write_buffer_size: 1024

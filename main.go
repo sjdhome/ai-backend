@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -9,30 +10,26 @@ import (
 	"time"
 
 	"github.com/sjdhome/ai-backend/app"
+	"github.com/sjdhome/ai-backend/config"
 )
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
-	// Get required environment variables
-	databaseURL := os.Getenv("DATABASE_URL")
-	if databaseURL == "" {
-		logger.Error("DATABASE_URL environment variable is required")
+	// Parse command-line flags
+	configPath := flag.String("config", "", "path to config file")
+	flag.Parse()
+
+	// Load configuration
+	cfg, err := config.Load(*configPath)
+	if err != nil {
+		logger.Error("failed to load configuration", slog.String("error", err.Error()))
 		os.Exit(1)
 	}
-
-	jwtSecret := os.Getenv("JWT_SECRET")
-	if jwtSecret == "" {
-		logger.Error("JWT_SECRET environment variable is required")
-		os.Exit(1)
-	}
-
-	// Create app configuration
-	config := app.DefaultConfig(databaseURL, jwtSecret)
 
 	// Initialize application
 	ctx := context.Background()
-	application, err := app.New(ctx, config, logger)
+	application, err := app.New(ctx, *cfg, logger)
 	if err != nil {
 		logger.Error("failed to initialize application", slog.String("error", err.Error()))
 		os.Exit(1)

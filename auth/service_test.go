@@ -5,13 +5,15 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/sjdhome/ai-backend/config"
 )
 
 func newTestModule() *Module {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
-	config := DefaultConfig("test-secret-key-at-least-32-chars")
+	cfg := config.DefaultAuthConfig("test-secret-key-at-least-32-chars")
 	return &Module{
-		config: config,
+		config: cfg,
 		logger: logger,
 	}
 }

@@ -6,38 +6,21 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
-	"time"
 
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/pgx/v5"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/sjdhome/ai-backend/config"
 	"github.com/sjdhome/ai-backend/db/sqlc"
 )
 
 //go:embed migrations/*.sql
 var migrationsFS embed.FS
 
-// Config holds database connection configuration
-type Config struct {
-	URL             string
-	MaxConns        int32
-	MinConns        int32
-	MaxConnLifetime time.Duration
-	MaxConnIdleTime time.Duration
-}
-
-// DefaultConfig returns a Config with sensible defaults
-func DefaultConfig(url string) Config {
-	return Config{
-		URL:             url,
-		MaxConns:        25,
-		MinConns:        5,
-		MaxConnLifetime: time.Hour,
-		MaxConnIdleTime: 30 * time.Minute,
-	}
-}
+// Config is an alias for config.DatabaseConfig
+type Config = config.DatabaseConfig
 
 // DB wraps the database connection pool and provides query methods
 type DB struct {

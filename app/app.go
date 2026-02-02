@@ -132,10 +132,10 @@ func (a *App) handleIndex(c *echo.Context) error {
 
 // Start starts the HTTP server
 func (a *App) Start() error {
-	a.logger.Info("starting server", slog.String("address", a.config.Address))
+	a.logger.Info("starting server", slog.String("address", a.config.Server.Address))
 
 	a.server = &http.Server{
-		Addr:    a.config.Address,
+		Addr:    a.config.Server.Address,
 		Handler: a.echo,
 	}
 

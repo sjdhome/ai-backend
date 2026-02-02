@@ -5,9 +5,13 @@ import (
 
 	"github.com/labstack/echo/v5"
 
+	"github.com/sjdhome/ai-backend/config"
 	"github.com/sjdhome/ai-backend/db"
 	"github.com/sjdhome/ai-backend/db/sqlc"
 )
+
+// Config is an alias for config.AuthConfig
+type Config = config.AuthConfig
 
 // Module represents the authentication module
 type Module struct {

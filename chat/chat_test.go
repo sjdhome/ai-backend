@@ -5,42 +5,43 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/sjdhome/ai-backend/config"
 	"github.com/sjdhome/ai-backend/db/sqlc"
 	"github.com/sjdhome/ai-backend/model"
 )
 
-func TestDefaultConfig(t *testing.T) {
-	config := DefaultConfig()
+func TestDefaultChatConfig(t *testing.T) {
+	cfg := config.DefaultChatConfig()
 
-	if config.DefaultModel == "" {
+	if cfg.DefaultModel == "" {
 		t.Error("DefaultModel should not be empty")
 	}
 
-	if config.MaxMessageLength <= 0 {
+	if cfg.MaxMessageLength <= 0 {
 		t.Error("MaxMessageLength should be positive")
 	}
 
-	if config.MaxTitleLength <= 0 {
+	if cfg.MaxTitleLength <= 0 {
 		t.Error("MaxTitleLength should be positive")
 	}
 
-	if config.DefaultPageSize <= 0 {
+	if cfg.DefaultPageSize <= 0 {
 		t.Error("DefaultPageSize should be positive")
 	}
 
-	if config.MaxPageSize <= 0 {
+	if cfg.MaxPageSize <= 0 {
 		t.Error("MaxPageSize should be positive")
 	}
 
-	if config.DefaultPageSize > config.MaxPageSize {
+	if cfg.DefaultPageSize > cfg.MaxPageSize {
 		t.Error("DefaultPageSize should not exceed MaxPageSize")
 	}
 
-	if config.WSPingInterval <= 0 {
+	if cfg.WSPingInterval <= 0 {
 		t.Error("WSPingInterval should be positive")
 	}
 
-	if config.WSPongTimeout <= 0 {
+	if cfg.WSPongTimeout <= 0 {
 		t.Error("WSPongTimeout should be positive")
 	}
 }

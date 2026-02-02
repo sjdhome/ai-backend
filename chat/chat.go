@@ -7,9 +7,13 @@ import (
 
 	"github.com/sjdhome/ai-backend/aimodel"
 	"github.com/sjdhome/ai-backend/auth"
+	"github.com/sjdhome/ai-backend/config"
 	"github.com/sjdhome/ai-backend/db"
 	"github.com/sjdhome/ai-backend/db/sqlc"
 )
+
+// Config is an alias for config.ChatConfig
+type Config = config.ChatConfig
 
 // Module represents the chat module
 type Module struct {
