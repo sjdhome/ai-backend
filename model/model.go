@@ -1,6 +1,9 @@
 package model
 
 import (
+	"database/sql/driver"
+	"encoding/json"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -20,9 +23,59 @@ type ConversationMetadata struct {
 	// Fields to be added as needed
 }
 
+// Scan implements the sql.Scanner interface for ConversationMetadata
+func (m *ConversationMetadata) Scan(src interface{}) error {
+	if src == nil {
+		*m = ConversationMetadata{}
+		return nil
+	}
+
+	var data []byte
+	switch v := src.(type) {
+	case []byte:
+		data = v
+	case string:
+		data = []byte(v)
+	default:
+		return fmt.Errorf("cannot scan type %T into ConversationMetadata", src)
+	}
+
+	return json.Unmarshal(data, m)
+}
+
+// Value implements the driver.Valuer interface for ConversationMetadata
+func (m ConversationMetadata) Value() (driver.Value, error) {
+	return json.Marshal(m)
+}
+
 // MessageMetadata holds extensible data for Message
 type MessageMetadata struct {
 	// Fields to be added as needed
+}
+
+// Scan implements the sql.Scanner interface for MessageMetadata
+func (m *MessageMetadata) Scan(src interface{}) error {
+	if src == nil {
+		*m = MessageMetadata{}
+		return nil
+	}
+
+	var data []byte
+	switch v := src.(type) {
+	case []byte:
+		data = v
+	case string:
+		data = []byte(v)
+	default:
+		return fmt.Errorf("cannot scan type %T into MessageMetadata", src)
+	}
+
+	return json.Unmarshal(data, m)
+}
+
+// Value implements the driver.Valuer interface for MessageMetadata
+func (m MessageMetadata) Value() (driver.Value, error) {
+	return json.Marshal(m)
 }
 
 // Conversation represents a chat session
