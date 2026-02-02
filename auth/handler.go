@@ -8,7 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/sjdhome/ai-backend/db/sqlc"
 )
@@ -57,7 +57,7 @@ type SessionResponse struct {
 }
 
 // handleRegister handles user registration
-func (m *Module) handleRegister(c echo.Context) error {
+func (m *Module) handleRegister(c *echo.Context) error {
 	var req RegisterRequest
 	if err := c.Bind(&req); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
@@ -116,7 +116,7 @@ func (m *Module) handleRegister(c echo.Context) error {
 }
 
 // handleLogin handles user login
-func (m *Module) handleLogin(c echo.Context) error {
+func (m *Module) handleLogin(c *echo.Context) error {
 	var req LoginRequest
 	if err := c.Bind(&req); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
@@ -193,7 +193,7 @@ func (m *Module) handleLogin(c echo.Context) error {
 }
 
 // handleRefresh handles token refresh
-func (m *Module) handleRefresh(c echo.Context) error {
+func (m *Module) handleRefresh(c *echo.Context) error {
 	var req RefreshRequest
 	if err := c.Bind(&req); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
@@ -277,7 +277,7 @@ func (m *Module) handleRefresh(c echo.Context) error {
 }
 
 // handleLogout handles user logout (revokes current session)
-func (m *Module) handleLogout(c echo.Context) error {
+func (m *Module) handleLogout(c *echo.Context) error {
 	var req RefreshRequest
 	if err := c.Bind(&req); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
@@ -303,7 +303,7 @@ func (m *Module) handleLogout(c echo.Context) error {
 }
 
 // handleLogoutAll handles logout from all sessions
-func (m *Module) handleLogoutAll(c echo.Context) error {
+func (m *Module) handleLogoutAll(c *echo.Context) error {
 	userID, ok := GetUserID(c)
 	if !ok {
 		return echo.NewHTTPError(http.StatusUnauthorized, "unauthorized")
@@ -320,7 +320,7 @@ func (m *Module) handleLogoutAll(c echo.Context) error {
 }
 
 // handleMe returns the current user's information
-func (m *Module) handleMe(c echo.Context) error {
+func (m *Module) handleMe(c *echo.Context) error {
 	userID, ok := GetUserID(c)
 	if !ok {
 		return echo.NewHTTPError(http.StatusUnauthorized, "unauthorized")
@@ -345,7 +345,7 @@ func (m *Module) handleMe(c echo.Context) error {
 }
 
 // handleListSessions lists all active sessions for the current user
-func (m *Module) handleListSessions(c echo.Context) error {
+func (m *Module) handleListSessions(c *echo.Context) error {
 	userID, ok := GetUserID(c)
 	if !ok {
 		return echo.NewHTTPError(http.StatusUnauthorized, "unauthorized")
@@ -384,7 +384,7 @@ func (m *Module) handleListSessions(c echo.Context) error {
 }
 
 // handleRevokeSession revokes a specific session
-func (m *Module) handleRevokeSession(c echo.Context) error {
+func (m *Module) handleRevokeSession(c *echo.Context) error {
 	userID, ok := GetUserID(c)
 	if !ok {
 		return echo.NewHTTPError(http.StatusUnauthorized, "unauthorized")

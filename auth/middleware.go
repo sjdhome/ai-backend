@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // Context keys for storing auth information
@@ -19,7 +19,7 @@ const (
 // RequireAuth is a middleware that requires a valid access token
 func (m *Module) RequireAuth() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c echo.Context) error {
+		return func(c *echo.Context) error {
 			authHeader := c.Request().Header.Get("Authorization")
 			if authHeader == "" {
 				return echo.NewHTTPError(http.StatusUnauthorized, "missing authorization header")
@@ -46,13 +46,13 @@ func (m *Module) RequireAuth() echo.MiddlewareFunc {
 }
 
 // GetUserID retrieves the user ID from the Echo context
-func GetUserID(c echo.Context) (uuid.UUID, bool) {
+func GetUserID(c *echo.Context) (uuid.UUID, bool) {
 	userID, ok := c.Get(string(UserIDKey)).(uuid.UUID)
 	return userID, ok
 }
 
 // GetUsername retrieves the username from the Echo context
-func GetUsername(c echo.Context) (string, bool) {
+func GetUsername(c *echo.Context) (string, bool) {
 	username, ok := c.Get(string(UsernameKey)).(string)
 	return username, ok
 }

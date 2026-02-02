@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 
 	"github.com/sjdhome/ai-backend/auth"
 	"github.com/sjdhome/ai-backend/db"
@@ -60,8 +60,8 @@ func main() {
 		LogUserAgent:    true,
 		LogRequestID:    true,
 		LogResponseSize: true,
-		LogError:        true,
-		LogValuesFunc: func(c echo.Context, v middleware.RequestLoggerValues) error {
+		HandleError:     true,
+		LogValuesFunc: func(c *echo.Context, v middleware.RequestLoggerValues) error {
 			attrs := []slog.Attr{
 				slog.String("id", v.RequestID),
 				slog.String("remote_ip", v.RemoteIP),
@@ -86,7 +86,10 @@ func main() {
 
 	setupRoutes(e, database, authModule)
 
-	e.Logger.Fatal(e.Start(":8080"))
+	if err := e.Start(":8080"); err != nil {
+		logger.Error("failed to start server", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
 }
 
 func setupRoutes(e *echo.Echo, database *db.DB, authModule *auth.Module) {
@@ -100,7 +103,7 @@ func setupRoutes(e *echo.Echo, database *db.DB, authModule *auth.Module) {
 	_ = database
 }
 
-func handleIndex(c echo.Context) error {
+func handleIndex(c *echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{
 		"hello": "world",
 	})

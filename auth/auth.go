@@ -3,7 +3,7 @@ package auth
 import (
 	"log/slog"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/sjdhome/ai-backend/db"
 	"github.com/sjdhome/ai-backend/db/sqlc"
