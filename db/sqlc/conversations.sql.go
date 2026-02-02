@@ -25,10 +25,22 @@ func (q *Queries) CountConversations(ctx context.Context) (int64, error) {
 	return count, err
 }
 
+const countConversationsByUser = `-- name: CountConversationsByUser :one
+SELECT COUNT(*) FROM conversations
+WHERE user_id = $1 AND deleted_at IS NULL
+`
+
+func (q *Queries) CountConversationsByUser(ctx context.Context, userID uuid.NullUUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countConversationsByUser, userID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createConversation = `-- name: CreateConversation :one
 INSERT INTO conversations (id, title, model, metadata, created_at, updated_at)
 VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id
+RETURNING id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id, user_id
 `
 
 type CreateConversationParams struct {
@@ -59,12 +71,13 @@ func (q *Queries) CreateConversation(ctx context.Context, arg CreateConversation
 		&i.UpdatedAt,
 		&i.DeletedAt,
 		&i.ActiveLeafID,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const getConversation = `-- name: GetConversation :one
-SELECT id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id FROM conversations
+SELECT id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id, user_id FROM conversations
 WHERE id = $1 AND deleted_at IS NULL
 `
 
@@ -80,12 +93,40 @@ func (q *Queries) GetConversation(ctx context.Context, id uuid.UUID) (Conversati
 		&i.UpdatedAt,
 		&i.DeletedAt,
 		&i.ActiveLeafID,
+		&i.UserID,
+	)
+	return i, err
+}
+
+const getConversationByUser = `-- name: GetConversationByUser :one
+SELECT id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id, user_id FROM conversations
+WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
+`
+
+type GetConversationByUserParams struct {
+	ID     uuid.UUID     `json:"id"`
+	UserID uuid.NullUUID `json:"user_id"`
+}
+
+func (q *Queries) GetConversationByUser(ctx context.Context, arg GetConversationByUserParams) (Conversation, error) {
+	row := q.db.QueryRow(ctx, getConversationByUser, arg.ID, arg.UserID)
+	var i Conversation
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Model,
+		&i.Metadata,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.ActiveLeafID,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const listConversations = `-- name: ListConversations :many
-SELECT id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id FROM conversations
+SELECT id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id, user_id FROM conversations
 WHERE deleted_at IS NULL
 ORDER BY created_at DESC
 LIMIT $1 OFFSET $2
@@ -114,6 +155,50 @@ func (q *Queries) ListConversations(ctx context.Context, arg ListConversationsPa
 			&i.UpdatedAt,
 			&i.DeletedAt,
 			&i.ActiveLeafID,
+			&i.UserID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listConversationsByUser = `-- name: ListConversationsByUser :many
+SELECT id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id, user_id FROM conversations
+WHERE user_id = $1 AND deleted_at IS NULL
+ORDER BY created_at DESC
+LIMIT $2 OFFSET $3
+`
+
+type ListConversationsByUserParams struct {
+	UserID uuid.NullUUID `json:"user_id"`
+	Limit  int32         `json:"limit"`
+	Offset int32         `json:"offset"`
+}
+
+func (q *Queries) ListConversationsByUser(ctx context.Context, arg ListConversationsByUserParams) ([]Conversation, error) {
+	rows, err := q.db.Query(ctx, listConversationsByUser, arg.UserID, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Conversation{}
+	for rows.Next() {
+		var i Conversation
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.Model,
+			&i.Metadata,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+			&i.ActiveLeafID,
+			&i.UserID,
 		); err != nil {
 			return nil, err
 		}
@@ -151,7 +236,7 @@ const updateConversation = `-- name: UpdateConversation :one
 UPDATE conversations
 SET title = $2, model = $3, metadata = $4, updated_at = NOW()
 WHERE id = $1 AND deleted_at IS NULL
-RETURNING id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id
+RETURNING id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id, user_id
 `
 
 type UpdateConversationParams struct {
@@ -178,6 +263,7 @@ func (q *Queries) UpdateConversation(ctx context.Context, arg UpdateConversation
 		&i.UpdatedAt,
 		&i.DeletedAt,
 		&i.ActiveLeafID,
+		&i.UserID,
 	)
 	return i, err
 }
@@ -186,7 +272,7 @@ const updateConversationActiveLeaf = `-- name: UpdateConversationActiveLeaf :one
 UPDATE conversations
 SET active_leaf_id = $2, updated_at = NOW()
 WHERE id = $1 AND deleted_at IS NULL
-RETURNING id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id
+RETURNING id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id, user_id
 `
 
 type UpdateConversationActiveLeafParams struct {
@@ -206,6 +292,7 @@ func (q *Queries) UpdateConversationActiveLeaf(ctx context.Context, arg UpdateCo
 		&i.UpdatedAt,
 		&i.DeletedAt,
 		&i.ActiveLeafID,
+		&i.UserID,
 	)
 	return i, err
 }
@@ -214,7 +301,7 @@ const updateConversationTitle = `-- name: UpdateConversationTitle :one
 UPDATE conversations
 SET title = $2, updated_at = NOW()
 WHERE id = $1 AND deleted_at IS NULL
-RETURNING id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id
+RETURNING id, title, model, metadata, created_at, updated_at, deleted_at, active_leaf_id, user_id
 `
 
 type UpdateConversationTitleParams struct {
@@ -234,6 +321,7 @@ func (q *Queries) UpdateConversationTitle(ctx context.Context, arg UpdateConvers
 		&i.UpdatedAt,
 		&i.DeletedAt,
 		&i.ActiveLeafID,
+		&i.UserID,
 	)
 	return i, err
 }

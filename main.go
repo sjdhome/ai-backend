@@ -9,6 +9,7 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 
+	"github.com/sjdhome/ai-backend/auth"
 	"github.com/sjdhome/ai-backend/db"
 )
 
@@ -39,6 +40,13 @@ func main() {
 	defer database.Close()
 
 	logger.Info("database connection established")
+
+	// Get JWT secret from environment
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+		logger.Error("JWT_SECRET environment variable is required")
+		os.Exit(1)
+	}
 
 	e := echo.New()
 
@@ -72,13 +80,20 @@ func main() {
 		},
 	}))
 
-	setupRoutes(e, database)
+	// Initialize auth module
+	authConfig := auth.DefaultConfig(jwtSecret)
+	authModule := auth.New(database, authConfig, logger)
+
+	setupRoutes(e, database, authModule)
 
 	e.Logger.Fatal(e.Start(":8080"))
 }
 
-func setupRoutes(e *echo.Echo, database *db.DB) {
+func setupRoutes(e *echo.Echo, database *db.DB, authModule *auth.Module) {
 	e.GET("/", handleIndex)
+
+	// Auth routes
+	authModule.RegisterRoutes(e.Group("/auth"))
 
 	// Add more routes here
 	// The database instance is available for use in handlers

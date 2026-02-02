@@ -65,6 +65,7 @@ type Conversation struct {
 	UpdatedAt    pgtype.Timestamptz         `json:"updated_at"`
 	DeletedAt    pgtype.Timestamptz         `json:"deleted_at"`
 	ActiveLeafID uuid.NullUUID              `json:"active_leaf_id"`
+	UserID       uuid.NullUUID              `json:"user_id"`
 }
 
 type Message struct {
@@ -76,4 +77,24 @@ type Message struct {
 	Metadata       model.MessageMetadata `json:"metadata"`
 	CreatedAt      pgtype.Timestamptz    `json:"created_at"`
 	DeletedAt      pgtype.Timestamptz    `json:"deleted_at"`
+}
+
+type RefreshToken struct {
+	ID         uuid.UUID          `json:"id"`
+	UserID     uuid.UUID          `json:"user_id"`
+	TokenHash  string             `json:"token_hash"`
+	DeviceName pgtype.Text        `json:"device_name"`
+	ExpiresAt  pgtype.Timestamptz `json:"expires_at"`
+	CreatedAt  pgtype.Timestamptz `json:"created_at"`
+	LastUsedAt pgtype.Timestamptz `json:"last_used_at"`
+	RevokedAt  pgtype.Timestamptz `json:"revoked_at"`
+}
+
+type User struct {
+	ID           uuid.UUID          `json:"id"`
+	Username     string             `json:"username"`
+	PasswordHash string             `json:"password_hash"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+	DeletedAt    pgtype.Timestamptz `json:"deleted_at"`
 }

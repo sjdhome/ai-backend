@@ -44,3 +44,17 @@ WHERE id = $1 AND deleted_at IS NOT NULL;
 -- name: CountConversations :one
 SELECT COUNT(*) FROM conversations
 WHERE deleted_at IS NULL;
+
+-- name: ListConversationsByUser :many
+SELECT * FROM conversations
+WHERE user_id = $1 AND deleted_at IS NULL
+ORDER BY created_at DESC
+LIMIT $2 OFFSET $3;
+
+-- name: GetConversationByUser :one
+SELECT * FROM conversations
+WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL;
+
+-- name: CountConversationsByUser :one
+SELECT COUNT(*) FROM conversations
+WHERE user_id = $1 AND deleted_at IS NULL;

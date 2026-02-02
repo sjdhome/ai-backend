@@ -4,6 +4,14 @@
 
 - Use `make build` instead of `go build`.
 
+## Testing
+
+- Each module must have corresponding tests.
+- Test files should be named `*_test.go` and placed in the same package.
+- Use `make test` to run all tests.
+- Focus on testing service/business logic, not HTTP handlers.
+- Use table-driven tests with `t.Run()` for multiple test cases.
+
 ## Documentation
 
 - Design documents should be placed in the `docs/` directory.

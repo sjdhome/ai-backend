@@ -15,10 +15,18 @@ ai-backend/
 │   │   ├── 000001_create_conversations_table.up.sql
 │   │   ├── 000001_create_conversations_table.down.sql
 │   │   ├── 000002_create_messages_table.up.sql
-│   │   └── 000002_create_messages_table.down.sql
+│   │   ├── 000002_create_messages_table.down.sql
+│   │   ├── 000003_create_users_table.up.sql
+│   │   ├── 000003_create_users_table.down.sql
+│   │   ├── 000004_create_refresh_tokens_table.up.sql
+│   │   ├── 000004_create_refresh_tokens_table.down.sql
+│   │   ├── 000005_add_user_id_to_conversations.up.sql
+│   │   └── 000005_add_user_id_to_conversations.down.sql
 │   ├── queries/                 # SQL query files
 │   │   ├── conversations.sql
-│   │   └── messages.sql
+│   │   ├── messages.sql
+│   │   ├── users.sql
+│   │   └── refresh_tokens.sql
 │   ├── sqlc/                    # Generated code (do not edit manually)
 │   └── db.go                    # Database connection management
 ├── sqlc.yaml                    # sqlc configuration

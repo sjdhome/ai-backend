@@ -1,8 +1,12 @@
-.PHONY: build format format-check lint sqlc migrate-up migrate-down migrate-create tools db-setup
+.PHONY: build test format format-check lint sqlc migrate-up migrate-down migrate-create tools db-setup
 
 # Build
 build:
 	go build -o bin/ai-backend .
+
+# Test
+test:
+	go test -v ./...
 
 # Code formatting
 format:

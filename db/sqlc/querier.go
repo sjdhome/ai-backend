@@ -12,24 +12,45 @@ import (
 
 type Querier interface {
 	CountConversations(ctx context.Context) (int64, error)
+	CountConversationsByUser(ctx context.Context, userID uuid.NullUUID) (int64, error)
 	CountMessagesByConversation(ctx context.Context, conversationID uuid.UUID) (int64, error)
+	CountUserActiveSessions(ctx context.Context, userID uuid.UUID) (int64, error)
+	CountUsers(ctx context.Context) (int64, error)
 	CreateConversation(ctx context.Context, arg CreateConversationParams) (Conversation, error)
 	CreateMessage(ctx context.Context, arg CreateMessageParams) (Message, error)
+	CreateRefreshToken(ctx context.Context, arg CreateRefreshTokenParams) (RefreshToken, error)
+	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	DeleteExpiredRefreshTokens(ctx context.Context) error
 	GetChildren(ctx context.Context, parentID uuid.NullUUID) ([]Message, error)
 	GetConversation(ctx context.Context, id uuid.UUID) (Conversation, error)
+	GetConversationByUser(ctx context.Context, arg GetConversationByUserParams) (Conversation, error)
 	GetMessage(ctx context.Context, id uuid.UUID) (Message, error)
 	GetMessageChain(ctx context.Context, id uuid.UUID) ([]GetMessageChainRow, error)
+	GetRefreshTokenByHash(ctx context.Context, tokenHash string) (RefreshToken, error)
+	GetRefreshTokenByID(ctx context.Context, id uuid.UUID) (RefreshToken, error)
+	GetUserByID(ctx context.Context, id uuid.UUID) (User, error)
+	GetUserByUsername(ctx context.Context, username string) (User, error)
 	HasChildren(ctx context.Context, parentID uuid.NullUUID) (bool, error)
 	ListConversations(ctx context.Context, arg ListConversationsParams) ([]Conversation, error)
+	ListConversationsByUser(ctx context.Context, arg ListConversationsByUserParams) ([]Conversation, error)
 	ListMessagesByConversation(ctx context.Context, conversationID uuid.UUID) ([]Message, error)
 	ListSiblings(ctx context.Context, arg ListSiblingsParams) ([]Message, error)
+	ListUserRefreshTokens(ctx context.Context, arg ListUserRefreshTokensParams) ([]RefreshToken, error)
+	ListUsers(ctx context.Context, arg ListUsersParams) ([]User, error)
 	RestoreConversation(ctx context.Context, id uuid.UUID) error
 	RestoreMessage(ctx context.Context, id uuid.UUID) error
+	RevokeAllUserRefreshTokens(ctx context.Context, userID uuid.UUID) error
+	RevokeRefreshToken(ctx context.Context, id uuid.UUID) error
+	RevokeRefreshTokenByHash(ctx context.Context, tokenHash string) error
 	SoftDeleteConversation(ctx context.Context, id uuid.UUID) error
 	SoftDeleteMessage(ctx context.Context, id uuid.UUID) error
+	SoftDeleteUser(ctx context.Context, id uuid.UUID) error
 	UpdateConversation(ctx context.Context, arg UpdateConversationParams) (Conversation, error)
 	UpdateConversationActiveLeaf(ctx context.Context, arg UpdateConversationActiveLeafParams) (Conversation, error)
 	UpdateConversationTitle(ctx context.Context, arg UpdateConversationTitleParams) (Conversation, error)
+	UpdateRefreshTokenLastUsed(ctx context.Context, id uuid.UUID) error
+	UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) (User, error)
+	UsernameExists(ctx context.Context, username string) (bool, error)
 }
 
 var _ Querier = (*Queries)(nil)
